@@ -4,7 +4,6 @@ categories = ["development-tools", "development-tools::build-utils"]
 description = "A demo of the capabilities of the `vergen-gix` build tool"
 documentation = "https://docs.rs/vergen-cl"
 edition = "2024"
-homepage = "https://github.com/rustyhorde/vergen-cl"
 keywords = ["cargo", "instructions", "build", "tool"]
 license = "MIT OR Apache-2.0"
 name = "vergen-gitcl-demo"
