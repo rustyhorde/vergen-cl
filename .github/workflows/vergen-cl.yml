@@ -1,0 +1,106 @@
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - master
+    tags-ignore:
+      - "*"
+  pull_request:
+  schedule:
+    - cron: "29 4 * * *"
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+name: 🦀 vergen-cl 🦀
+
+# No coverage jobs: the workspace has no tests (the crates are demos), so
+# llvm-cov would only ever report an empty run. Tests still run so every
+# channel/target compiles each demo, build.rs included (which exercises the
+# vergen git backends against the remote 0.3.9 tag).
+
+jobs:
+  rustfmt:
+    name: 📌 Formatting 📌
+    # main
+    uses: rustyhorde/workflows/.github/workflows/rustfmt.yml@60c2f58348fd709739df7af9e61b7556572e8003
+
+  lints-linux:
+    name: 🕳️ Clippy (Linux) 🕳️
+    needs: rustfmt
+    # main
+    uses: rustyhorde/workflows/.github/workflows/clippy-all-features.yml@60c2f58348fd709739df7af9e61b7556572e8003
+    with:
+      os: ubuntu-latest
+      channel: nightly
+      target: x86_64-unknown-linux-gnu
+
+  lints-macos:
+    name: 🕳️ Clippy (MacOS) 🕳️
+    needs: rustfmt
+    # main
+    uses: rustyhorde/workflows/.github/workflows/clippy-all-features.yml@60c2f58348fd709739df7af9e61b7556572e8003
+    with:
+      os: macos-latest
+      channel: nightly
+      target: aarch64-apple-darwin
+
+  lints-windows:
+    name: 🕳️ Clippy (Windows) 🕳️
+    needs: rustfmt
+    # main
+    uses: rustyhorde/workflows/.github/workflows/clippy-all-features.yml@60c2f58348fd709739df7af9e61b7556572e8003
+    with:
+      os: windows-latest
+      channel: nightly
+      target: x86_64-pc-windows-gnu
+
+  # 1.96.0 is the MSRV of the vergen 10 crates these demos build against.
+  test-linux:
+    name: 🧪 Test (Linux) 🧪
+    needs: lints-linux
+    strategy:
+      matrix:
+        os: [ubuntu-latest]
+        channel: ["1.96.0", "stable", "beta", "nightly"]
+        target: [x86_64-unknown-linux-gnu]
+    # main
+    uses: rustyhorde/workflows/.github/workflows/test-all-features.yml@60c2f58348fd709739df7af9e61b7556572e8003
+    with:
+      os: ${{ matrix.os }}
+      channel: ${{ matrix.channel }}
+      target: ${{ matrix.target }}
+
+  test-macos:
+    name: 🧪 Test (MacOS) 🧪
+    needs: lints-macos
+    strategy:
+      matrix:
+        os: [macos-latest]
+        channel: ["1.96.0", "stable", "beta", "nightly"]
+        target: [aarch64-apple-darwin]
+    # main
+    uses: rustyhorde/workflows/.github/workflows/test-all-features.yml@60c2f58348fd709739df7af9e61b7556572e8003
+    with:
+      os: ${{ matrix.os }}
+      channel: ${{ matrix.channel }}
+      target: ${{ matrix.target }}
+
+  test-windows:
+    name: 🧪 Test (Windows) 🧪
+    needs: lints-windows
+    strategy:
+      matrix:
+        os: [windows-latest]
+        channel: ["1.96.0", "stable", "beta", "nightly"]
+        target: [x86_64-pc-windows-gnu, x86_64-pc-windows-msvc]
+    # main
+    uses: rustyhorde/workflows/.github/workflows/test-all-features.yml@60c2f58348fd709739df7af9e61b7556572e8003
+    with:
+      os: ${{ matrix.os }}
+      channel: ${{ matrix.channel }}
+      target: ${{ matrix.target }}

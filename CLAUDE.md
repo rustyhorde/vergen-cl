@@ -57,6 +57,16 @@ All build scripts fetch from the remote `https://github.com/rustyhorde/vergen-cl
 
 All `main.rs` files carry a large `#![cfg_attr(nightly, deny(...))]` block. Lints are gated behind the `nightly` cfg flag (set by `rustversion` in `build.rs`). The `unstable` feature flag enables additional experimental nightly lints.
 
+### CI
+
+`.github/workflows/` mirrors audit-check's setup and calls the shared `rustyhorde/workflows` reusable workflows, pinned by SHA:
+
+- `vergen-cl.yml` runs rustfmt, then nightly clippy on Linux, macOS and Windows.
+- It then runs `cargo matrix test` on 1.96.0 (the vergen 10 MSRV), stable, beta and nightly, on Linux, macOS and Windows (gnu + msvc).
+- There are no coverage jobs, because the workspace has no tests.
+- `audit.yml` runs `rustyhorde/audit-check` daily, on pushes to master and on PRs. Scheduled and push runs open an issue on findings.
+- The GitHub `master` ruleset requires squash-merged PRs into master. Dependency updates go on the `deps` branch.
+
 ### Local development against vergen source
 
 `Cargo.toml` contains a commented-out `[patch.crates-io]` section for pointing at local checkouts of `vergen-gix`, `vergen-gitcl`, and `vergen-git2`. Uncomment and adjust paths when testing against unreleased vergen changes.
