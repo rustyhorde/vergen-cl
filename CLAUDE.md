@@ -31,6 +31,9 @@ cargo check
 
 # Clippy (full lint set only activates on nightly)
 cargo +nightly clippy
+
+# Run the on-demand macOS CI pipeline against a branch
+gh workflow run macos.yml --ref <branch>
 ```
 
 There are no tests in this workspace — these crates exist solely as integration demos.
@@ -61,8 +64,9 @@ All `main.rs` files carry a large `#![cfg_attr(nightly, deny(...))]` block. Lint
 
 `.github/workflows/` mirrors audit-check's setup and calls the shared `rustyhorde/workflows` reusable workflows, pinned by SHA:
 
-- `vergen-cl.yml` runs rustfmt, then nightly clippy on Linux, macOS and Windows.
-- It then runs `cargo matrix test` on 1.96.0 (the vergen 10 MSRV), stable, beta and nightly, on Linux, macOS and Windows (gnu + msvc).
+- `vergen-cl.yml` runs rustfmt, then nightly clippy on Linux and Windows.
+- It then runs `cargo matrix test` on 1.96.0 (the vergen 10 MSRV), stable, beta and nightly, on Linux and Windows (gnu + msvc).
+- `macos.yml` runs the same clippy + test chain on `macos-latest`, but only on demand (`workflow_dispatch`, e.g. `gh workflow run macos.yml --ref <branch>`). GitHub-hosted macOS runners are capacity constrained, so macOS is not part of PR CI or the required checks; macOS builds are verified locally.
 - There are no coverage jobs, because the workspace has no tests.
 - `audit.yml` runs `rustyhorde/audit-check` daily, on pushes to master and on PRs. Scheduled and push runs open an issue on findings.
 - The GitHub `master` ruleset requires squash-merged PRs into master. Dependency updates go on the `deps` branch.

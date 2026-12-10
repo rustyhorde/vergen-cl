@@ -22,6 +22,9 @@ name: 🦀 vergen-cl 🦀
 # llvm-cov would only ever report an empty run. Tests still run so every
 # channel/target compiles each demo, build.rs included (which exercises the
 # vergen git backends against the remote 0.3.9 tag).
+#
+# macOS lives in macos.yml and only runs on demand (`gh workflow run macos.yml
+# --ref <branch>`): GitHub-hosted macOS runners are capacity constrained.
 
 jobs:
   rustfmt:
@@ -38,16 +41,6 @@ jobs:
       os: ubuntu-latest
       channel: nightly
       target: x86_64-unknown-linux-gnu
-
-  lints-macos:
-    name: 🕳️ Clippy (MacOS) 🕳️
-    needs: rustfmt
-    # main
-    uses: rustyhorde/workflows/.github/workflows/clippy-all-features.yml@60c2f58348fd709739df7af9e61b7556572e8003
-    with:
-      os: macos-latest
-      channel: nightly
-      target: aarch64-apple-darwin
 
   lints-windows:
     name: 🕳️ Clippy (Windows) 🕳️
@@ -68,21 +61,6 @@ jobs:
         os: [ubuntu-latest]
         channel: ["1.96.0", "stable", "beta", "nightly"]
         target: [x86_64-unknown-linux-gnu]
-    # main
-    uses: rustyhorde/workflows/.github/workflows/test-all-features.yml@60c2f58348fd709739df7af9e61b7556572e8003
-    with:
-      os: ${{ matrix.os }}
-      channel: ${{ matrix.channel }}
-      target: ${{ matrix.target }}
-
-  test-macos:
-    name: 🧪 Test (MacOS) 🧪
-    needs: lints-macos
-    strategy:
-      matrix:
-        os: [macos-latest]
-        channel: ["1.96.0", "stable", "beta", "nightly"]
-        target: [aarch64-apple-darwin]
     # main
     uses: rustyhorde/workflows/.github/workflows/test-all-features.yml@60c2f58348fd709739df7af9e61b7556572e8003
     with:
