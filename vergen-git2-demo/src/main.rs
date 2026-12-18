@@ -232,11 +232,39 @@ use anyhow::Result;
 use vergen_pretty::{Pretty, vergen_pretty_env};
 
 fn main() -> Result<()> {
-    let mut stdout = vec![];
+    println!("{}", render()?);
+    Ok(())
+}
+
+/// Render the build metadata emitted by `build.rs` as pretty-printed text.
+fn render() -> Result<String> {
+    let mut output = vec![];
     Pretty::builder()
         .env(vergen_pretty_env!("vergen-cl"))
         .build()
-        .display(&mut stdout)?;
-    println!("{}", String::from_utf8_lossy(&stdout));
-    Ok(())
+        .display(&mut output)?;
+    Ok(String::from_utf8_lossy(&output).into_owned())
+}
+
+#[cfg(test)]
+mod test {
+    use super::{main, render};
+    use anyhow::Result;
+
+    #[test]
+    fn render_includes_build_metadata() -> Result<()> {
+        let output = render()?;
+        for section in ["build", "cargo", "git", "rustc", "sysinfo"] {
+            assert!(output.contains(section), "missing {section} section");
+        }
+        assert!(output.contains("Timestamp"));
+        assert!(output.contains("SHA"));
+        assert!(output.contains("Semver"));
+        Ok(())
+    }
+
+    #[test]
+    fn main_succeeds() {
+        assert!(main().is_ok());
+    }
 }
