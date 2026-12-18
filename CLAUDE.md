@@ -2,6 +2,21 @@
 
 This file provides guidance to Claude Code (claude.ai/code) when working with code in this repository.
 
+## Use rake targets, not bare cargo
+
+Build, lint, test, document and measure coverage through `cargo rake <target>` (targets are in `Rakefile.toml`; `cargo rake list` shows them), not bare `cargo` commands:
+
+| Instead of | Run |
+|---|---|
+| `cargo build` | `cargo rake build` |
+| `cargo clippy` | `cargo rake clippy` |
+| `cargo test` / `cargo nextest run` | `cargo rake test` |
+| `cargo doc` | `cargo rake docs` |
+| `cargo llvm-cov` | `cargo rake coverage` |
+| all of the above | `cargo rake` (the `most` target) |
+
+Rake runs each step over the project's cargo-matrix feature combinations, installs the tools it needs, and reports every run's timing to rakemond. A bare `cargo` command does none of that, so the build time is lost. Use bare `cargo` only for what no target covers, such as running one test by name, `cargo run`, `cargo add` or `cargo update`, and still finish with `cargo rake` before calling a change done.
+
 ## Overview
 
 This is a Cargo workspace containing three demo binaries that each showcase a different git backend for the [`vergen`](https://github.com/rustyhorde/vergen) build-info injection library:
@@ -36,7 +51,7 @@ cargo +nightly clippy
 gh workflow run macos.yml --ref <branch>
 ```
 
-There are no tests in this workspace — these crates exist solely as integration demos.
+Each demo's `main.rs` carries a small `#[cfg(test)]` module that exercises `render()` and `main()`, so `cargo rake coverage` clears its 80% region-coverage gate (`cargo covsum --fail-under-regions 80`). Keep the three `main.rs` files identical.
 
 ## Architecture
 
@@ -66,8 +81,8 @@ All `main.rs` files carry a large `#![cfg_attr(nightly, deny(...))]` block. Lint
 
 - `vergen-cl.yml` runs rustfmt, then nightly clippy on Linux and Windows.
 - It then runs `cargo matrix test` on 1.96.0 (the vergen 10 MSRV), stable, beta and nightly, on Linux and Windows (gnu + msvc).
-- `macos.yml` runs the same clippy + test chain on `macos-latest`, but only on demand (`workflow_dispatch`, e.g. `gh workflow run macos.yml --ref <branch>`). GitHub-hosted macOS runners are capacity constrained, so macOS is not part of PR CI or the required checks; macOS builds are verified locally.
-- There are no coverage jobs, because the workspace has no tests.
+- `macos.yml` runs the same clippy + test + coverage chain on `macos-latest`, but only on demand (`workflow_dispatch`, e.g. `gh workflow run macos.yml --ref <branch>`). GitHub-hosted macOS runners are capacity constrained, so macOS is not part of PR CI or the required checks; macOS builds are verified locally.
+- Coverage jobs (nightly, Linux gnu and Windows gnu + msvc, after the test jobs) call the shared `coverage.yml` with `run_cmd: cargo llvm-cov nextest -F unstable --fail-under-regions 80`, the CI twin of the `cargo rake coverage` gate. `lcov` is off, so nothing is uploaded to Codecov (the repo isn't set up there yet). `macos.yml` carries the same job.
 - `audit.yml` runs `rustyhorde/audit-check` daily, on pushes to master and on PRs. Scheduled and push runs open an issue on findings.
 - The GitHub `master` ruleset requires squash-merged PRs into master. Dependency updates go on the `deps` branch.
 
