@@ -47,3 +47,14 @@ jobs:
       os: ${{ matrix.os }}
       channel: ${{ matrix.channel }}
       target: ${{ matrix.target }}
+
+  coverage-macos:
+    name: 🧱 Coverage (MacOS) 🧱
+    needs: test-macos
+    # main
+    uses: rustyhorde/workflows/.github/workflows/coverage.yml@60c2f58348fd709739df7af9e61b7556572e8003
+    with:
+      os: macos-latest
+      channel: nightly
+      target: aarch64-apple-darwin
+      run_cmd: cargo llvm-cov nextest -F unstable --fail-under-regions 80

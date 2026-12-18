@@ -18,10 +18,13 @@ permissions:
 
 name: 🦀 vergen-cl 🦀
 
-# No coverage jobs: the workspace has no tests (the crates are demos), so
-# llvm-cov would only ever report an empty run. Tests still run so every
-# channel/target compiles each demo, build.rs included (which exercises the
-# vergen git backends against the remote 0.3.9 tag).
+# Tests run on every channel/target so each demo compiles, build.rs included
+# (which exercises the vergen git backends against the remote 0.3.9 tag).
+#
+# Coverage fails under 80% region coverage, the same gate as `cargo rake
+# coverage`. It uses llvm-cov's own --fail-under-regions, as cargo-covsum isn't
+# installed by the shared workflow. lcov is off, which skips the Codecov upload:
+# the repo isn't set up on Codecov.
 #
 # macOS lives in macos.yml and only runs on demand (`gh workflow run macos.yml
 # --ref <branch>`): GitHub-hosted macOS runners are capacity constrained.
@@ -82,3 +85,28 @@ jobs:
       os: ${{ matrix.os }}
       channel: ${{ matrix.channel }}
       target: ${{ matrix.target }}
+
+  coverage-linux:
+    name: 🧱 Coverage (Linux) 🧱
+    needs: test-linux
+    # main
+    uses: rustyhorde/workflows/.github/workflows/coverage.yml@60c2f58348fd709739df7af9e61b7556572e8003
+    with:
+      os: ubuntu-latest
+      channel: nightly
+      target: x86_64-unknown-linux-gnu
+      run_cmd: cargo llvm-cov nextest -F unstable --fail-under-regions 80
+
+  coverage-windows:
+    name: 🧱 Coverage (Windows) 🧱
+    needs: test-windows
+    strategy:
+      matrix:
+        target: [x86_64-pc-windows-gnu, x86_64-pc-windows-msvc]
+    # main
+    uses: rustyhorde/workflows/.github/workflows/coverage.yml@60c2f58348fd709739df7af9e61b7556572e8003
+    with:
+      os: windows-latest
+      channel: nightly
+      target: ${{ matrix.target }}
+      run_cmd: cargo llvm-cov nextest -F unstable --fail-under-regions 80

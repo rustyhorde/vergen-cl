@@ -81,8 +81,8 @@ All `main.rs` files carry a large `#![cfg_attr(nightly, deny(...))]` block. Lint
 
 - `vergen-cl.yml` runs rustfmt, then nightly clippy on Linux and Windows.
 - It then runs `cargo matrix test` on 1.96.0 (the vergen 10 MSRV), stable, beta and nightly, on Linux and Windows (gnu + msvc).
-- `macos.yml` runs the same clippy + test chain on `macos-latest`, but only on demand (`workflow_dispatch`, e.g. `gh workflow run macos.yml --ref <branch>`). GitHub-hosted macOS runners are capacity constrained, so macOS is not part of PR CI or the required checks; macOS builds are verified locally.
-- There are no coverage jobs in CI; coverage is gated locally by `cargo rake coverage`.
+- `macos.yml` runs the same clippy + test + coverage chain on `macos-latest`, but only on demand (`workflow_dispatch`, e.g. `gh workflow run macos.yml --ref <branch>`). GitHub-hosted macOS runners are capacity constrained, so macOS is not part of PR CI or the required checks; macOS builds are verified locally.
+- Coverage jobs (nightly, Linux gnu and Windows gnu + msvc, after the test jobs) call the shared `coverage.yml` with `run_cmd: cargo llvm-cov nextest -F unstable --fail-under-regions 80`, the CI twin of the `cargo rake coverage` gate. `lcov` is off, so nothing is uploaded to Codecov (the repo isn't set up there yet). `macos.yml` carries the same job.
 - `audit.yml` runs `rustyhorde/audit-check` daily, on pushes to master and on PRs. Scheduled and push runs open an issue on findings.
 - The GitHub `master` ruleset requires squash-merged PRs into master. Dependency updates go on the `deps` branch.
 
