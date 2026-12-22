@@ -1,0 +1,9 @@
+# git2 0.21.0 unsound advisory (0706): DiffBinaryFile::data() can build a slice
+# from a null pointer. Reached only via vergen-git2 10.1.0, a build-dependency of
+# vergen-git2-demo (build.rs git metadata), which never uses git2's diff API.
+# No patched path: git2 >=0.22.0 is semver-incompatible with vergen-git2's ^0.21.
+# Remove once a vergen-git2 release moves to git2 0.22.
+[advisories]
+ignore = [
+  "RUSTSEC-2026-0706",
+]
