@@ -615,14 +615,13 @@ dependencies = [
 
 [[package]]
 name = "git2"
-version = "0.21.0"
+version = "0.22.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "ddddbf932745a6be37109b6112d3ee09696106f848449069d3a57bba937ab82e"
+checksum = "c497be5cd0f0d090cea6eb2dfc4a241900a884379509ab78d7cca2a30f5b8150"
 dependencies = [
  "bitflags 2.13.2",
  "libc",
  "libgit2-sys",
- "log",
 ]
 
 [[package]]
@@ -1977,9 +1976,9 @@ checksum = "8cccbe505377e09edd634cc071be482879f2a2c6e8503a71693da34dba924308"
 
 [[package]]
 name = "libgit2-sys"
-version = "0.18.9+1.9.8"
+version = "0.19.0+2.0.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "a4315c5691563638d32059b225706b6c84ebff27805b2cdab83887371c4e5db3"
+checksum = "0124c60fca92c1c21f68e342143c8f40e8731af94856c6bfde41ef0ee2de0750"
 dependencies = [
  "cc",
  "libc",
@@ -2849,18 +2848,18 @@ dependencies = [
 
 [[package]]
 name = "thiserror"
-version = "2.0.21"
+version = "2.0.24"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "09e52cb86a36cede5cb101bf8908837b3e4c6e5e59fe7fd85c23fb56200d189e"
+checksum = "c21300cb2a837045128c2d4c73955e9e85128ad08d789c1b41c24ee1b116d8d6"
 dependencies = [
  "thiserror-impl",
 ]
 
 [[package]]
 name = "thiserror-impl"
-version = "2.0.21"
+version = "2.0.24"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "fe5197923287db20a58125f0bc85c062f7f2c892de97b18c356f9efb14b28524"
+checksum = "a34eeede7ab47a68da2c8682932c532f95f05d48040854615b1abea0beb3f2a1"
 dependencies = [
  "proc-macro2",
  "quote",
@@ -3094,9 +3093,9 @@ checksum = "accd4ea62f7bb7a82fe23066fb0957d48ef677f6eeb8215f372f52e48bb32426"
 
 [[package]]
 name = "vergen"
-version = "10.1.0"
+version = "10.2.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "a1e657ec41dc2e06c78ab6f8228914c6e8c4b604b485d8f7436f4081e8565938"
+checksum = "b2c4b134abb5fb0ff09e1eb299e5d003dc43573ac3adc249460f6af154f6472e"
 dependencies = [
  "anyhow",
  "bon",
@@ -3111,9 +3110,9 @@ dependencies = [
 
 [[package]]
 name = "vergen-git2"
-version = "10.1.0"
+version = "10.2.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "d32a1b5f12a10d60d98aec8839bc4b90f75b79d96e3522a693436cb030aae261"
+checksum = "d583b4d078e97ded1b137f9180d5f475cea14ebb9b497217e7bbbe11357aec9d"
 dependencies = [
  "anyhow",
  "bon",
@@ -3136,9 +3135,9 @@ dependencies = [
 
 [[package]]
 name = "vergen-gitcl"
-version = "10.1.0"
+version = "10.2.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "bba5b498f5696afbfd29ce13648e32e11777c50ed63712714990249fa9d68770"
+checksum = "35f586101e231795c9548a03bef6439a9bc514b21a61c8382769e5d4c6129438"
 dependencies = [
  "anyhow",
  "bon",
@@ -3160,9 +3159,9 @@ dependencies = [
 
 [[package]]
 name = "vergen-gix"
-version = "10.1.0"
+version = "10.2.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "cc46a64c2cf6f37d12bdff238c9f1100f3a641515de9176efdded2fbbf4f389f"
+checksum = "c9bac444f2aac6d12802790cf13a40f77f511a3194e4f1c418c2a28d4b33a8ce"
 dependencies = [
  "anyhow",
  "bon",
@@ -3185,9 +3184,9 @@ dependencies = [
 
 [[package]]
 name = "vergen-lib"
-version = "10.1.0"
+version = "10.2.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "d7693a14090017adc8eac3c3af50fa3b502b567e85b9f524ee089be122021d50"
+checksum = "29998d3a5d41bbec4b781354303522bc3487bd9db082c61f937d0917e322dc68"
 dependencies = [
  "anyhow",
  "bon",
@@ -3196,9 +3195,9 @@ dependencies = [
 
 [[package]]
 name = "vergen-pretty"
-version = "10.1.0"
+version = "10.2.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "abf0f0425b516fc9f536d10c0802f7575b4d82cfa8dd8571e5c18dad6c49236c"
+checksum = "39574f5fda9a92e834f3ca210bb6cfa028a9763ee678229333a072403bb91e69"
 dependencies = [
  "anyhow",
  "bon",
