@@ -62,7 +62,7 @@ All three demos do the same thing at runtime: print build metadata (build timest
 
 ```sh
 # Build all workspace members
-cargo build
+cargo rake build
 
 # Build a single demo
 cargo build -p vergen-gix-demo
@@ -75,8 +75,8 @@ cargo run -p vergen-git2-demo
 # Check without building binaries
 cargo check
 
-# Clippy (full lint set only activates on nightly)
-cargo +nightly clippy
+# Clippy (full lint set only fires on a nightly toolchain)
+cargo rake clippy
 
 # Run the on-demand macOS CI pipeline against a branch
 gh workflow run macos.yml --ref <branch>
