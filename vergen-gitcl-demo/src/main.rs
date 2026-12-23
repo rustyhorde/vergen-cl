@@ -1,3 +1,11 @@
+// Copyright (c) 2023 vergen-cl developers
+//
+// Licensed under the Apache License, Version 2.0
+// <LICENSE-APACHE or https://www.apache.org/licenses/LICENSE-2.0> or the MIT
+// license <LICENSE-MIT or https://opensource.org/licenses/MIT>, at your
+// option. All files in the project carrying such notice may not be copied,
+// modified, or distributed except according to those terms.
+
 //! Test the vergen output
 
 // rustc lints
@@ -11,7 +19,6 @@
         unqualified_local_imports,
     )
 )]
-#![cfg_attr(nightly, allow(single_use_lifetimes))]
 #![cfg_attr(
     nightly,
     deny(
@@ -185,7 +192,11 @@
 // If nightly and unstable, allow `incomplete_features` and `unstable_features`
 #![cfg_attr(
     all(feature = "unstable", nightly),
-    allow(incomplete_features, unstable_features)
+    allow(
+        incomplete_features,
+        unstable_features,
+        reason = "the `unstable` feature exists to turn these on"
+    )
 )]
 // If nightly and not unstable, deny `incomplete_features` and `unstable_features`
 #![cfg_attr(
@@ -205,6 +216,24 @@
 )]
 // clippy lints
 #![cfg_attr(nightly, deny(clippy::all, clippy::pedantic))]
+// restriction lints: handle every error, never panic, and say why a lint is
+// allowed (see CLAUDE.md)
+#![cfg_attr(
+    nightly,
+    deny(
+        clippy::unwrap_used,
+        clippy::expect_used,
+        clippy::panic,
+        clippy::unreachable,
+        clippy::todo,
+        clippy::unimplemented,
+        clippy::indexing_slicing,
+        clippy::arithmetic_side_effects,
+        clippy::get_unwrap,
+        clippy::unwrap_in_result,
+        clippy::allow_attributes_without_reason,
+    )
+)]
 // rustdoc lints
 #![cfg_attr(
     nightly,
@@ -248,7 +277,7 @@ fn render() -> Result<String> {
 
 #[cfg(test)]
 mod test {
-    use super::{main, render};
+    use crate::{main, render};
     use anyhow::Result;
 
     #[test]
@@ -264,7 +293,7 @@ mod test {
     }
 
     #[test]
-    fn main_succeeds() {
-        assert!(main().is_ok());
+    fn main_succeeds() -> Result<()> {
+        main()
     }
 }

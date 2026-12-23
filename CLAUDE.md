@@ -104,7 +104,7 @@ All build scripts fetch from the remote `https://github.com/rustyhorde/vergen-cl
 
 ### Lint configuration
 
-All `main.rs` files carry a large `#![cfg_attr(nightly, deny(...))]` block. Lints are gated behind the `nightly` cfg flag (set by `rustversion` in `build.rs`). The `unstable` feature flag enables additional experimental nightly lints.
+All `main.rs` files carry a large `#![cfg_attr(nightly, deny(...))]` block. Lints are gated behind the `nightly` cfg flag (set by `rustversion` in `build.rs`). The `unstable` feature flag enables additional experimental nightly lints. A second nightly-gated block denies the clippy restriction lints behind the no-panic rule (`unwrap_used`, `expect_used`, `panic`, `indexing_slicing`, `arithmetic_side_effects` and so on) and `allow_attributes_without_reason`.
 
 ### CI
 
