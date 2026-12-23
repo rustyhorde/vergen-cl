@@ -17,6 +17,37 @@ Build, lint, test, document and measure coverage through `cargo rake <target>` (
 
 Rake runs each step over the project's cargo-matrix feature combinations, installs the tools it needs, and reports every run's timing to rakemond. A bare `cargo` command does none of that, so the build time is lost. Use bare `cargo` only for what no target covers, such as running one test by name, `cargo run`, `cargo add` or `cargo update`, and still finish with `cargo rake` before calling a change done.
 
+## House rules: Rust
+
+These rules are the same in every rust-lang project; change them everywhere or not at all. They apply to all new and changed code, even where this project's lints don't enforce them yet. Older code may still break them: fix what you touch, but don't start a wider cleanup unless asked.
+
+- **No panics; handle every error, in tests too.** No `unwrap`, `expect`, `panic!`, `unreachable!`, `todo!`, `unimplemented!`, panicking indexing (`x[i]`) or overflow-prone arithmetic. Return `Result` and use `?`, `ok_or_else`, `.get()` and `checked_*`/`saturating_*`. Fuzz targets are exempt, since a panic is their bug signal.
+- **Tests return `Result`** and use `?`, with `anyhow::bail!` or `Err(...)` for a wrong variant. `assert!` and `assert_eq!` are fine.
+- **Errors:** `thiserror` for typed error enums, `anyhow` with `Context` at application boundaries.
+- **Keep every `#[allow]` narrow:** on the smallest item that needs it, with a `reason = "..."`.
+- **No glob imports**, including in tests and `pub use`. Name each import.
+- **Imports use absolute paths:** `crate::...`, `std::...` or an external crate, never `super::`, `self::` or a bare local module. This includes test modules and re-exports.
+- **Prefer leaf names:** import an item and use its short name. Write a fully qualified path only when names collide.
+- **Gate imports with their code:** an import used only by `cfg`-gated code gets the same `cfg`.
+- **Pin dependencies to an exact `major.minor.patch`**, with no `^`, `~`, `*` or ranges. Add new ones at their latest published version. In a workspace, declare shared dependencies in the root `[workspace.dependencies]` and use `{ workspace = true }` in members.
+- **License header:** every source file starts with the MIT/Apache-2.0 dual-license comment (`// Copyright (c) <year> <project> developers`, then the license text).
+- **Doc comments on every public item**, explaining why and not just what, with an `# Errors` section on functions that return `Result`.
+- **Accessors use `getset`; new builders use `bon`.**
+- **Lint headers:** the nightly-gated `#![cfg_attr(nightly, deny(...))]` block goes in every crate root and stays in sync across crates. It does nothing on stable, so check with nightly clippy.
+- **Custom cfgs** (such as `nightly` and `coverage_nightly`) are registered with `cargo:rustc-check-cfg` in `build.rs`.
+- **Every crate has an `unstable` feature**, even if nothing uses it yet; binaries forward it to their libraries. Don't remove it as unused.
+
+**`unsafe` in this project (as of 2026-12-22):** none.
+
+## House rules: git (GitHub-hosted)
+
+This project is still hosted on GitHub (the `gh` remote), so it doesn't follow the other projects' rule of pushing `master` straight to every remote.
+
+- **`gh/master` is the source of truth.** It is protected and only takes squash-merged PRs, so never push to it directly. Work on a branch pushed to `gh` and open a PR.
+- **After a PR merges,** fast-forward local `master` to `gh/master` and push it to `origin`, `gh2` and `gh3`. Delete the merged branch rather than rebasing it: a squash merge makes it look diverged.
+- **Verify first:** run `cargo rake` before opening or updating a PR.
+- **Sign commits:** never turn off `commit.gpgsign`.
+
 ## Overview
 
 This is a Cargo workspace containing three demo binaries that each showcase a different git backend for the [`vergen`](https://github.com/rustyhorde/vergen) build-info injection library:
@@ -73,7 +104,7 @@ All build scripts fetch from the remote `https://github.com/rustyhorde/vergen-cl
 
 ### Lint configuration
 
-All `main.rs` files carry a large `#![cfg_attr(nightly, deny(...))]` block. Lints are gated behind the `nightly` cfg flag (set by `rustversion` in `build.rs`). The `unstable` feature flag enables additional experimental nightly lints.
+All `main.rs` files carry a large `#![cfg_attr(nightly, deny(...))]` block. Lints are gated behind the `nightly` cfg flag (set by `rustversion` in `build.rs`). The `unstable` feature flag enables additional experimental nightly lints. A second nightly-gated block denies the clippy restriction lints behind the no-panic rule (`unwrap_used`, `expect_used`, `panic`, `indexing_slicing`, `arithmetic_side_effects` and so on) and `allow_attributes_without_reason`.
 
 ### CI
 
@@ -84,7 +115,7 @@ All `main.rs` files carry a large `#![cfg_attr(nightly, deny(...))]` block. Lint
 - `macos.yml` runs the same clippy + test + coverage chain on `macos-latest`, but only on demand (`workflow_dispatch`, e.g. `gh workflow run macos.yml --ref <branch>`). GitHub-hosted macOS runners are capacity constrained, so macOS is not part of PR CI or the required checks; macOS builds are verified locally.
 - Coverage jobs (nightly, Linux gnu and Windows gnu + msvc, after the test jobs) call the shared `coverage.yml` with `run_cmd: cargo llvm-cov nextest -F unstable --fail-under-regions 80`, the CI twin of the `cargo rake coverage` gate. `lcov` is off, so nothing is uploaded to Codecov (the repo isn't set up there yet). `macos.yml` carries the same job.
 - `audit.yml` runs `rustyhorde/audit-check` daily, on pushes to master and on PRs. Scheduled and push runs open an issue on findings.
-- The GitHub `master` ruleset requires squash-merged PRs into master. Dependency updates go on the `deps` branch.
+- The GitHub `master` ruleset requires squash-merged PRs into master. Dependency updates go on the `feature/depsup` branch.
 
 ### Local development against vergen source
 
